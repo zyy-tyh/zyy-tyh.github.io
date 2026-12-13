@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryCard from '../components/EntryCard.astro';
+import { SITE } from '../data/site';
+import moodboardTracks from '../data/moodboard.json';
+import { getSortedEntries } from '../utils/entries';
+
+const entries = await getSortedEntries();
+
+const leadEntry =
+  entries.find((e) => !e.data.sample && e.data.featured && Boolean(e.data.cover)) ??
+  entries.find((e) => !e.data.sample && Boolean(e.data.cover)) ??
+  entries[0];
+
+const remaining = entries.filter((e) => e.id !== leadEntry?.id);
+const sideEntries = remaining.slice(0, 2);
+const moreEntries = remaining.slice(2, 4);
+
+const featuredTracks = moodboardTracks.slice(0, 3);
+const heroTrack = moodboardTracks[0];
+---
+
+<BaseLayout>
+  <section class="cinema-hero">
+    <div class="container">
+      <div class="cinema-frame">
+        <img
+          src="/images/hero-sanctuary.jpg"
+          alt="雨后清晨的日式窗景与书桌"
+          class="cinema-bg"
+        />
+        <div class="cinema-scrim" aria-hidden="true"></div>
+        <div class="cinema-vertical-tag" aria-hidden="true">
+          齐伊 · 生活与审美切片
+        </div>
+
+        <div class="cinema-content">
+          <div class="hero-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span class="mono">{SITE.volumeLabel}</span>
+          </div>
+          <h1 class="cinema-title">
+            这里没有头衔和简历，<br />
+            只记录齐伊觉得好看的东西、<br />
+            零碎的念头，和想去日本的理想。
+          </h1>
+          <p class="cinema-lead">
+            大概每周更新一次。不管是蓝调清晨的一场小雨、刚悟出的一句道理、还没验证的小假设，还是纯粹发呆时听到的旋律，都按原本的样子留在这里。
+          </p>
+          <div class="hero-actions">
+            {heroTrack && (
+              <button
+                type="button"
+                class="btn-hero-bgm"
+                data-play-bgm={heroTrack.id}
+                data-default-label={`▶ 开启背景音乐 · ${heroTrack.title}`}
+              >
+                <span data-bgm-btn-label>▶ 开启背景音乐 · {heroTrack.title}</span>
+              </button>
+            )}
+            <a class="btn-hero-link" href="/p/morning-blue-hour">
+              阅读《清晨蓝调》 →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div class="section-title-group">
+          <h2 class="section-title">近期收录</h2>
+          <span class="mono">RECENTS · {entries.length} 篇</span>
+        </div>
+        <a class="section-action" href="/archive">查看全部收录 →</a>
+      </div>
+
+      {
+        leadEntry && (
+          <div class="editorial-lead-grid">
+            <div>
+              <EntryCard entry={leadEntry} lead={true} />
+            </div>
+            <div class="editorial-side-stack">
+              {sideEntries.map((item, idx) => (
+                <EntryCard entry={item} showThumb={idx === 0} />
+              ))}
+            </div>
+          </div>
+        )
+      }
+
+      {
+        moreEntries.length > 0 && (
+          <div class="editorial-two-col">
+            {moreEntries.map((item) => (
+              <EntryCard entry={item} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="section-block" style="padding-top: 8px;">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div class="section-title-group">
+          <h2 class="section-title">声音情绪 · 此刻配乐</h2>
+          <span class="mono">CONNECTED TO MUSIC MOODBOARD</span>
+        </div>
+        <a class="section-action" href="/sound">进入声音情绪库 →</a>
+      </div>
+
+      <div class="sound-strip-grid">
+        {
+          featuredTracks.map((track) => (
+            <article class="sound-card" data-reveal>
+              <div class="sound-card-media">
+                {track.coverUrl && (
+                  <img src={track.coverUrl} alt={track.title} loading="lazy" />
+                )}
+                <button
+                  type="button"
+                  class="sound-play-overlay"
+                  data-play-bgm={track.id}
+                  data-default-label="▶ 试听片段"
+                >
+                  <span data-bgm-btn-label>▶ 试听片段</span>
+                </button>
+              </div>
+              <div class="sound-card-body">
+                <div class="entry-meta">
+                  <span class="meta-cat">声音切片</span>
+                  {track.bpm && <span>· {track.bpm} BPM</span>}
+                  {track.key && <span>· {track.key}</span>}
+                </div>
+                <h3 class="sound-card-title">{track.title}</h3>
+                <p class="sound-card-prompt">{track.prompt}</p>
+                <div class="sound-tags">
+                  {track.tags.slice(0, 4).map((tag) => (
+                    <span class="sound-tag">#{tag}</span>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" style="padding-top: 0;">
+    <div class="container">
+      <div class="japan-illustrated-banner" data-reveal>
+        <img
+          src="/images/japan-ideal-banner.jpg"
+          alt="雨后海边小镇与便利店的黄昏微光"
+          loading="lazy"
+        />
+        <div class="japan-banner-scrim" aria-hidden="true"></div>
+        <div class="japan-banner-inner">
+          <div>
+            <span class="japan-banner-kicker">SPECIAL COLUMN · 去日本理想专栏</span>
+            <h2 class="japan-banner-quote">
+              「下着细雨的普通清晨，一间完全属于自己的房间，不用急着成为任何了不起的大人。」
+            </h2>
+            <p class="japan-banner-desc">
+              这里收着关于理想生活的真实切片、想去看看的小城，以及以后出发时的照片与游记。
+            </p>
+          </div>
+          <a class="btn-editorial" href="/japan">进入专栏 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

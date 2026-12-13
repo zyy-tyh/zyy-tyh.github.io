@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import moodboardTracks from '../data/moodboard.json';
+
+const energyLabelMap: Record<string, string> = {
+  low: '低能量 · 安静',
+  mid: '中能量 · 流动',
+  high: '高能量 · 明亮',
+  crescendo: '渐强 · 情绪推开',
+};
+---
+
+<BaseLayout
+  title="声音情绪库"
+  description="来自齐伊本地声音情绪库的旋律切片：每一段都带着画面、情绪走向与音色提示。"
+>
+  <section class="page-header">
+    <div class="container">
+      <span class="mono">AUDIO MOODBOARD · 声音情绪库对接</span>
+      <h1 class="page-title">声音情绪</h1>
+      <p class="page-desc">
+        这里直接同步自我的本地「声音情绪库」项目。每一首曲子都不是冷冰冰的歌名，而是一段具体的光线、天气和情绪走向——点开任意一段就能一边看文章、一边慢慢听；切换页面音乐也不会中断。
+      </p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="sound-detail-grid">
+      {
+        moodboardTracks.map((track) => (
+          <article class="sound-detail-card" data-reveal>
+            <div class="sound-card-media" style="aspect-ratio: 16 / 9;">
+              {track.coverUrl && (
+                <img src={track.coverUrl} alt={track.title} loading="lazy" />
+              )}
+              <button
+                type="button"
+                class="sound-play-overlay"
+                data-play-bgm={track.id}
+                data-default-label="▶ 设为当前背景音乐"
+              >
+                <span data-bgm-btn-label>▶ 设为当前背景音乐</span>
+              </button>
+            </div>
+
+            <div class="sound-detail-body">
+              <div class="sound-meta-pills">
+                <span class="status-badge">
+                  {energyLabelMap[track.energy] || track.energy}
+                </span>
+                {track.bpm && <span class="mono">{track.bpm} BPM</span>}
+                {track.key && <span class="mono">· {track.key}</span>}
+                {track.duration && <span class="mono">· {track.duration}s</span>}
+              </div>
+
+              <h2 class="sound-card-title" style="font-size: 1.26rem;">
+                {track.title}
+              </h2>
+
+              {track.scene && (
+                <p class="sound-dimension">
+                  <strong>画面：</strong>
+                  {track.scene}
+                </p>
+              )}
+              {track.emotion && (
+                <p class="sound-dimension">
+                  <strong>情绪：</strong>
+                  {track.emotion}
+                </p>
+              )}
+              {track.timbre && (
+                <p class="sound-dimension">
+                  <strong>音色：</strong>
+                  {track.timbre}
+                </p>
+              )}
+
+              <div class="sound-tags">
+                {track.tags.slice(0, 7).map((tag) => (
+                  <span class="sound-tag">#{tag}</span>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

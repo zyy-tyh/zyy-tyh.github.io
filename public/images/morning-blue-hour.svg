@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="清晨蓝调：雨天黎明前的单身公寓窗景">
+  <defs>
+    <linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2F4052" />
+      <stop offset="55%" stop-color="#4A6073" />
+      <stop offset="100%" stop-color="#768B9B" />
+    </linearGradient>
+    <linearGradient id="roomWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DCE3E8" />
+      <stop offset="100%" stop-color="#EFECE4" />
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F6F3EC" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#DCE3E8" stop-opacity="0.22" />
+    </linearGradient>
+  </defs>
+
+  <!-- Interior wall bathed in blue-hour light -->
+  <rect width="800" height="600" fill="url(#roomWash)" />
+
+  <!-- Floor -->
+  <rect x="0" y="470" width="800" height="130" fill="#DCD6C8" />
+  <line x1="0" y1="470" x2="800" y2="470" stroke="#BFB7A6" stroke-width="1.5" />
+
+  <!-- Large window view -->
+  <rect x="140" y="54" width="520" height="390" fill="url(#dawnSky)" stroke="#9DA6AC" stroke-width="3" />
+
+  <!-- Distant Japanese rooftops and misty street lights -->
+  <path d="M140,365 L235,365 L255,342 L345,342 L365,375 L475,375 L505,335 L605,335 L625,358 L660,358 L660,444 L140,444 Z" fill="#23303E" fill-opacity="0.78" />
+  <path d="M140,392 L290,392 L310,378 L420,378 L440,400 L560,400 L580,382 L660,382 L660,444 L140,444 Z" fill="#1C2631" fill-opacity="0.88" />
+
+  <!-- Utility lines across misty sky -->
+  <path d="M140,215 Q400,245 660,198" fill="none" stroke="#222E3A" stroke-width="1.4" stroke-opacity="0.65" />
+  <path d="M140,235 Q410,270 660,224" fill="none" stroke="#222E3A" stroke-width="1.1" stroke-opacity="0.5" />
+
+  <!-- Distant warm street lamps -->
+  <circle cx="290" cy="402" r="3" fill="#F2D7A0" fill-opacity="0.88" />
+  <circle cx="385" cy="408" r="2.5" fill="#F2D7A0" fill-opacity="0.78" />
+  <circle cx="515" cy="404" r="3" fill="#F2D7A0" fill-opacity="0.82" />
+
+  <!-- Fine rain streaks on window glass -->
+  <g stroke="#DCE8F2" stroke-opacity="0.4" stroke-width="1.2" stroke-linecap="round">
+    <line x1="210" y1="95" x2="206" y2="165" />
+    <line x1="285" y1="130" x2="281" y2="218" />
+    <line x1="410" y1="88" x2="407" y2="150" />
+    <line x1="482" y1="145" x2="478" y2="235" />
+    <line x1="560" y1="108" x2="556" y2="180" />
+  </g>
+
+  <!-- Sheer linen curtain -->
+  <rect x="140" y="54" width="145" height="390" fill="url(#curtain)" />
+  <line x1="400" y1="54" x2="400" y2="444" stroke="#B7BFC4" stroke-width="3" />
+
+  <!-- Minimalist wooden desk edge -->
+  <rect x="210" y="438" width="380" height="16" fill="#B9AD98" />
+  <rect x="235" y="454" width="12" height="58" fill="#A69984" />
+  <rect x="553" y="454" width="12" height="58" fill="#A69984" />
+
+  <text x="48" y="560" font-family="monospace" font-size="13" letter-spacing="2" fill="#5D6870">NO.02 / BLUE HOUR · RAINY DAWN</text>
+</svg>

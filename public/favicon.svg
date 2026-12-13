@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="齐伊印章">
+  <rect width="64" height="64" rx="10" fill="#4B5E4E" />
+  <rect x="4.5" y="4.5" width="55" height="55" rx="7" fill="none" stroke="#F6F3EC" stroke-opacity="0.28" stroke-width="1.2" />
+  <text
+    x="32"
+    y="44"
+    font-size="34"
+    font-weight="600"
+    text-anchor="middle"
+    fill="#F6F3EC"
+    font-family="'Noto Serif SC', 'Songti SC', 'STSong', serif"
+  >齐</text>
+</svg>

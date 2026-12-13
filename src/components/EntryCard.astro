@@ -1,0 +1,133 @@
+---
+import { CATEGORIES, KINDS } from '../data/site';
+import moodboardTracks from '../data/moodboard.json';
+import { formatDateDot, getEntryDisplayTitle, type EntryItem } from '../utils/entries';
+
+interface Props {
+  entry: EntryItem;
+  showThumb?: boolean;
+  lead?: boolean;
+}
+
+const { entry, showThumb = true, lead = false } = Astro.props;
+const { data, id } = entry;
+const href = `/p/${id}`;
+const categoryLabel = CATEGORIES[data.category];
+const kindLabel = KINDS[data.kind];
+const dateText = formatDateDot(data.date);
+const displayTitle = getEntryDisplayTitle(entry);
+const renderAsVisualSpread = data.kind === 'visual' || (lead && Boolean(data.cover));
+const pairedTrack = data.bgmId
+  ? moodboardTracks.find((t) => t.id === data.bgmId)
+  : undefined;
+---
+
+{
+  renderAsVisualSpread ? (
+    <article
+      class="entry-card entry-card--visual"
+      data-category={data.category}
+      data-reveal
+    >
+      <a href={href} style="display: block;">
+        {data.cover && (
+          <div class="entry-cover-frame">
+            <img src={data.cover} alt={displayTitle} loading="lazy" />
+            <span class="frame-corner-badge">{data.issue} · {categoryLabel}</span>
+          </div>
+        )}
+        <div class="entry-meta">
+          <span class="meta-cat">{categoryLabel}</span>
+          <span>/</span>
+          <span>{data.issue}</span>
+          <span>·</span>
+          <time datetime={data.date.toISOString()}>{dateText}</time>
+          {data.sample && <span class="sample-pill">示例</span>}
+        </div>
+        <h3 class="entry-card-title">{displayTitle}</h3>
+        <p class="entry-card-excerpt">{data.excerpt}</p>
+      </a>
+      <div class="entry-card-footer">
+        <a class="entry-read-more" href={href}>阅读全文 →</a>
+        {pairedTrack && (
+          <button
+            type="button"
+            class="mini-bgm-btn"
+            data-play-bgm={pairedTrack.id}
+            data-default-label={`配乐 · ${pairedTrack.title}`}
+          >
+            <span>♪</span>
+            <span data-bgm-btn-label>配乐 · {pairedTrack.title}</span>
+          </button>
+        )}
+      </div>
+    </article>
+  ) : data.kind === 'note' ? (
+    <article class="entry-card entry-card--note" data-category={data.category} data-reveal>
+      <div class="entry-meta">
+        <span class="meta-cat">{categoryLabel}</span>
+        <span>·</span>
+        <span>{kindLabel}</span>
+        <span>·</span>
+        <time datetime={data.date.toISOString()}>{dateText}</time>
+        {data.sample && <span class="sample-pill">示例</span>}
+      </div>
+      <p class="entry-note-quote">“{data.excerpt}”</p>
+      <div class="entry-note-footer">
+        <span class="mono">{data.issue}</span>
+        <div style="display:flex;align-items:center;gap:10px;">
+          {pairedTrack && (
+            <button
+              type="button"
+              class="mini-bgm-btn"
+              data-play-bgm={pairedTrack.id}
+              data-default-label={`♪ ${pairedTrack.title}`}
+            >
+              <span data-bgm-btn-label>♪ {pairedTrack.title}</span>
+            </button>
+          )}
+          <a class="entry-note-link" href={href}>
+            展开随想 →
+          </a>
+        </div>
+      </div>
+    </article>
+  ) : (
+    <article class="entry-card entry-card--essay" data-category={data.category} data-reveal>
+      <div>
+        {showThumb && data.cover && (
+          <a href={href} class="entry-thumb-small" style="display:block;">
+            <img src={data.cover} alt={displayTitle} loading="lazy" />
+          </a>
+        )}
+        <div class="entry-meta">
+          <span class="meta-cat">{categoryLabel}</span>
+          <span>/</span>
+          <span>{data.issue}</span>
+          <span>·</span>
+          <time datetime={data.date.toISOString()}>{dateText}</time>
+          {data.sample && <span class="sample-pill">示例</span>}
+        </div>
+        <a href={href}>
+          <h3 class="entry-card-title">{displayTitle}</h3>
+        </a>
+        <p class="entry-card-excerpt">{data.excerpt}</p>
+      </div>
+      <div class="entry-card-footer">
+        <a class="entry-read-more" href={href}>
+          阅读全文 →
+        </a>
+        {pairedTrack && (
+          <button
+            type="button"
+            class="mini-bgm-btn"
+            data-play-bgm={pairedTrack.id}
+            data-default-label={`♪ ${pairedTrack.title}`}
+          >
+            <span data-bgm-btn-label>♪ {pairedTrack.title}</span>
+          </button>
+        )}
+      </div>
+    </article>
+  )
+}

@@ -1,0 +1,358 @@
+---
+import moodboardTracks from '../data/moodboard.json';
+
+const tracks = moodboardTracks;
+const initialTrack = tracks[0];
+---
+
+<aside
+  id="qiyi-bgm-dock"
+  class="bgm-dock"
+  transition:persist="bgm-player"
+  aria-label="背景音乐播放器"
+>
+  <div class="bgm-drawer" id="bgm-drawer" hidden>
+    <div class="bgm-drawer-head">
+      <div>
+        <span class="mono" style="color: var(--accent);">AUDIO MOODBOARD · 声音情绪库</span>
+        <div class="bgm-drawer-title" id="bgm-drawer-title">
+          {initialTrack?.title}
+        </div>
+      </div>
+      <a class="bgm-all-link" href="/sound">全部情绪库 →</a>
+    </div>
+
+    <p class="bgm-drawer-prompt" id="bgm-drawer-prompt">
+      {initialTrack?.prompt}
+    </p>
+
+    <div class="bgm-progress-row">
+      <span class="mono" id="bgm-time-cur">0:00</span>
+      <input
+        type="range"
+        id="bgm-seek"
+        class="bgm-seek"
+        min="0"
+        max="100"
+        value="0"
+        aria-label="播放进度"
+      />
+      <span class="mono" id="bgm-time-dur">0:00</span>
+    </div>
+
+    <div class="bgm-volume-row">
+      <span class="mono">音量</span>
+      <input
+        type="range"
+        id="bgm-volume"
+        class="bgm-volume"
+        min="0"
+        max="1"
+        step="0.02"
+        value="0.45"
+        aria-label="音量调节"
+      />
+    </div>
+
+    <div class="bgm-track-list" id="bgm-track-list">
+      {
+        tracks.map((track, idx) => (
+          <button
+            type="button"
+            class:list={['bgm-track-row', { 'is-current': idx === 0 }]}
+            data-track-id={track.id}
+          >
+            {track.coverUrl && (
+              <img
+                src={track.coverUrl}
+                alt={track.title}
+                class="bgm-track-thumb"
+              />
+            )}
+            <div class="bgm-track-info">
+              <div class="bgm-track-name">{track.title}</div>
+              <div class="bgm-track-meta mono">
+                {track.bpm ? `${track.bpm} BPM` : ''}
+                {track.key ? ` · ${track.key}` : ''}
+              </div>
+            </div>
+            <span class="bgm-track-state mono">▶</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="bgm-pill" id="bgm-pill">
+    <div class="bgm-cover-wrap">
+      {
+        initialTrack?.coverUrl && (
+          <img
+            id="bgm-cover"
+            src={initialTrack.coverUrl}
+            alt={initialTrack.title}
+            class="bgm-cover-img"
+          />
+        )
+      }
+    </div>
+
+    <div class="bgm-meta" id="bgm-toggle-drawer" role="button" tabindex="0" aria-label="展开歌单">
+      <div class="bgm-title-line">
+        <span class="bgm-eq" id="bgm-eq" aria-hidden="true">
+          <i></i><i></i><i></i>
+        </span>
+        <span class="bgm-title-text" id="bgm-title">
+          {initialTrack?.title || '声音情绪库'}
+        </span>
+      </div>
+      <span class="bgm-sub mono" id="bgm-sub">
+        点击播放背景音乐 · 声音情绪库
+      </span>
+    </div>
+
+    <div class="bgm-controls">
+      <button
+        type="button"
+        class="bgm-icon-btn is-primary"
+        id="bgm-play-btn"
+        aria-label="播放或暂停背景音乐"
+      >
+        ▶
+      </button>
+      <button
+        type="button"
+        class="bgm-icon-btn"
+        id="bgm-next-btn"
+        aria-label="下一首"
+        title="下一首"
+      >
+        ⏭
+      </button>
+      <button
+        type="button"
+        class="bgm-list-btn"
+        id="bgm-list-btn"
+        aria-expanded="false"
+        aria-controls="bgm-drawer"
+      >
+        歌单
+      </button>
+    </div>
+  </div>
+</aside>
+
+<script is:inline define:vars={{ tracks }}>
+  (() => {
+    if (window.__QIYI_BGM_INITED__) {
+      return;
+    }
+    window.__QIYI_BGM_INITED__ = true;
+
+    const trackList = Array.isArray(tracks) ? tracks : [];
+    if (!trackList.length) return;
+
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.volume = 0.45;
+    audio.loop = false;
+
+    let currentIndex = 0;
+    let isPlaying = false;
+
+    const dock = document.getElementById('qiyi-bgm-dock');
+    const drawer = document.getElementById('bgm-drawer');
+    const playBtn = document.getElementById('bgm-play-btn');
+    const nextBtn = document.getElementById('bgm-next-btn');
+    const listBtn = document.getElementById('bgm-list-btn');
+    const toggleArea = document.getElementById('bgm-toggle-drawer');
+    const coverImg = document.getElementById('bgm-cover');
+    const titleEl = document.getElementById('bgm-title');
+    const subEl = document.getElementById('bgm-sub');
+    const drawerTitle = document.getElementById('bgm-drawer-title');
+    const drawerPrompt = document.getElementById('bgm-drawer-prompt');
+    const seekEl = document.getElementById('bgm-seek');
+    const volumeEl = document.getElementById('bgm-volume');
+    const timeCurEl = document.getElementById('bgm-time-cur');
+    const timeDurEl = document.getElementById('bgm-time-dur');
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function syncPageButtons() {
+      const activeId = trackList[currentIndex]?.id;
+      document.querySelectorAll('[data-play-bgm]').forEach((btn) => {
+        const targetId = btn.getAttribute('data-play-bgm');
+        const active = isPlaying && targetId === activeId;
+        btn.classList.toggle('is-playing', active);
+        const labelEl = btn.querySelector('[data-bgm-btn-label]');
+        if (labelEl) {
+          const defaultText = btn.getAttribute('data-default-label') || '播放配乐';
+          labelEl.textContent = active ? '正在播放 · 点击暂停' : defaultText;
+        }
+      });
+
+      document.querySelectorAll('.bgm-track-row').forEach((row) => {
+        const id = row.getAttribute('data-track-id');
+        const current = id === activeId;
+        row.classList.toggle('is-current', current);
+        const stateEl = row.querySelector('.bgm-track-state');
+        if (stateEl) {
+          stateEl.textContent = current && isPlaying ? '❚❚' : '▶';
+        }
+      });
+    }
+
+    function loadTrack(index, autoplay) {
+      currentIndex = (index + trackList.length) % trackList.length;
+      const track = trackList[currentIndex];
+      if (!track) return;
+
+      if (audio.src !== new URL(track.audioUrl, window.location.origin).href) {
+        audio.src = track.audioUrl;
+      }
+
+      if (coverImg && track.coverUrl) {
+        coverImg.src = track.coverUrl;
+        coverImg.alt = track.title;
+      }
+      if (titleEl) titleEl.textContent = track.title;
+      if (drawerTitle) drawerTitle.textContent = track.title;
+      if (drawerPrompt) drawerPrompt.textContent = track.prompt || '';
+      if (subEl) {
+        const meta = [track.bpm ? `${track.bpm} BPM` : '', track.key].filter(Boolean).join(' · ');
+        subEl.textContent = isPlaying ? (meta || '正在播放') : '点击播放背景音乐 · 声音情绪库';
+      }
+
+      if (autoplay) {
+        audio.play().then(() => {
+          isPlaying = true;
+          updatePlayingUI();
+        }).catch(() => {
+          isPlaying = false;
+          updatePlayingUI();
+        });
+      } else {
+        updatePlayingUI();
+      }
+    }
+
+    function updatePlayingUI() {
+      if (dock) dock.classList.toggle('is-playing', isPlaying);
+      if (playBtn) playBtn.textContent = isPlaying ? '❚❚' : '▶';
+      const track = trackList[currentIndex];
+      if (subEl && track) {
+        const meta = [track.bpm ? `${track.bpm} BPM` : '', track.key].filter(Boolean).join(' · ');
+        subEl.textContent = isPlaying ? (meta || '正在播放') : '已暂停 · 声音情绪库';
+      }
+      syncPageButtons();
+    }
+
+    function togglePlay() {
+      if (!audio.src) {
+        loadTrack(currentIndex, true);
+        return;
+      }
+      if (isPlaying) {
+        audio.pause();
+        isPlaying = false;
+        updatePlayingUI();
+      } else {
+        audio.play().then(() => {
+          isPlaying = true;
+          updatePlayingUI();
+        }).catch(() => {});
+      }
+    }
+
+    function playById(id) {
+      const idx = trackList.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      if (idx === currentIndex && isPlaying) {
+        togglePlay();
+      } else {
+        loadTrack(idx, true);
+      }
+    }
+
+    function toggleDrawer() {
+      if (!drawer || !listBtn) return;
+      const open = drawer.hasAttribute('hidden');
+      if (open) {
+        drawer.removeAttribute('hidden');
+        listBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        drawer.setAttribute('hidden', '');
+        listBtn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    if (playBtn) playBtn.addEventListener('click', togglePlay);
+    if (nextBtn) nextBtn.addEventListener('click', () => loadTrack(currentIndex + 1, true));
+    if (listBtn) listBtn.addEventListener('click', toggleDrawer);
+    if (toggleArea) {
+      toggleArea.addEventListener('click', toggleDrawer);
+      toggleArea.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleDrawer();
+        }
+      });
+    }
+
+    document.querySelectorAll('.bgm-track-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const id = row.getAttribute('data-track-id');
+        if (id) playById(id);
+      });
+    });
+
+    if (seekEl) {
+      seekEl.addEventListener('input', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          audio.currentTime = (Number(seekEl.value) / 100) * audio.duration;
+        }
+      });
+    }
+
+    if (volumeEl) {
+      volumeEl.addEventListener('input', () => {
+        audio.volume = Number(volumeEl.value);
+      });
+    }
+
+    audio.addEventListener('timeupdate', () => {
+      if (timeCurEl) timeCurEl.textContent = formatTime(audio.currentTime);
+      if (timeDurEl && Number.isFinite(audio.duration)) {
+        timeDurEl.textContent = formatTime(audio.duration);
+      }
+      if (seekEl && Number.isFinite(audio.duration) && audio.duration > 0) {
+        seekEl.value = String((audio.currentTime / audio.duration) * 100);
+      }
+    });
+
+    audio.addEventListener('ended', () => {
+      loadTrack(currentIndex + 1, true);
+    });
+
+    window.__QIYI_BGM__ = {
+      playTrack: playById,
+      togglePlay,
+      syncPageButtons,
+      getState: () => ({
+        isPlaying,
+        currentId: trackList[currentIndex]?.id || null,
+      }),
+    };
+
+    loadTrack(0, false);
+
+    document.addEventListener('astro:page-load', () => {
+      syncPageButtons();
+    });
+  })();
+</script>

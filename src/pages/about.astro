@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../data/site';
+---
+
+<BaseLayout
+  title="关于与联系"
+  description="关于齐伊，以及这本个人生活与审美小刊的联系方式。"
+>
+  <section class="page-header">
+    <div class="container">
+      <span class="mono">ABOUT &amp; CONTACT</span>
+      <h1 class="page-title">关于齐伊</h1>
+      <p class="page-desc">
+        不擅长给自己贴职业标签，更愿意用日常里真正喜欢、反复琢磨的东西来介绍自己。
+      </p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="about-grid">
+      <div class="prose">
+        <h2>我是谁</h2>
+        <p>
+          你好，我是齐伊。这个网站是我留给自己的一个小地方——不放简历，不追热点，也不急着向谁证明什么。
+        </p>
+        <p>
+          我喜欢安静、克制、每一寸都踩在自己频率上的生活节奏：下雨天早晨的蓝调时刻、手里那杯手冲黑咖啡、出于纯粹好奇心去研究 AI 与科学问题、一帧一帧打磨动画光影，累了就看番或打两局喜欢的游戏。去日本，也是我一直认真留着的生活理想。
+        </p>
+
+        <h2>这本小刊会放什么</h2>
+        <ul>
+          <li><strong>审美与器物</strong>：觉得好看的画面、空间、光线与物品，以及它们为什么顺眼。</li>
+          <li><strong>道理与假设</strong>：日常琢磨出来的一些小规律，或者还没证实但很有意思的猜想。</li>
+          <li><strong>碎碎念</strong>：生活里的真实片段，哪怕只有两三句话也会留在这里。</li>
+          <li><strong>生活与爱好 / 去日本</strong>：正在喜欢的事物，和关于理想生活的长期记录。</li>
+        </ul>
+
+        <blockquote>
+          说明：以上个人介绍可以根据你的心意随时增删修改，只要告诉我你想换的句子即可。
+        </blockquote>
+      </div>
+
+      <aside class="contact-box">
+        <span class="mono">CONTACT · 同频联络</span>
+        <h2 style="margin-top: 8px;">写信或打个招呼</h2>
+        <p style="font-size: 0.93rem; color: var(--ink-soft); margin: 0;">
+          如果你在这里看到了共鸣、想聊聊某个想法、分享觉得好看的东西，或者只是单纯打个招呼，欢迎直接发邮件给我。
+        </p>
+
+        <div class="contact-email-row">
+          <a class="contact-email-link" href={`mailto:${SITE.email}`}>
+            {SITE.email}
+          </a>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a class="btn-editorial" href={`mailto:${SITE.email}`}>
+            直接发邮件
+          </a>
+          <button
+            type="button"
+            class="btn-ghost copy-email-btn"
+            data-email={SITE.email}
+          >
+            复制邮箱地址
+          </button>
+        </div>
+
+        <p
+          style="margin: 20px 0 0; font-size: 0.82rem; color: var(--ink-muted); line-height: 1.75;"
+        >
+          以后如果想补充微信号、小红书或其它常用平台，只需在
+          <code>src/data/site.ts</code> 里加一行配置就会自动显示在这里和页脚。
+        </p>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

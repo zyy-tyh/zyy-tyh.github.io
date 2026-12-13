@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="冬日傍晚窗光与素色陶杯">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6F3EC" />
+      <stop offset="100%" stop-color="#EAE4D7" />
+    </linearGradient>
+    <linearGradient id="sunbeam" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#FFFDF8" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#F6F3EC" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="vessel" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#DCD5C6" />
+      <stop offset="58%" stop-color="#C8BFAE" />
+      <stop offset="100%" stop-color="#A89F8D" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#wall)" />
+
+  <!-- Architectural window frame shadow -->
+  <polygon points="80,0 560,0 710,440 210,440" fill="url(#sunbeam)" />
+  <line x1="320" y1="0" x2="455" y2="440" stroke="#DDD6C7" stroke-width="14" stroke-opacity="0.55" />
+  <line x1="140" y1="190" x2="625" y2="190" stroke="#DDD6C7" stroke-width="10" stroke-opacity="0.45" />
+
+  <!-- Desk surface -->
+  <rect x="0" y="420" width="800" height="180" fill="#E6E0D2" />
+  <line x1="0" y1="420" x2="800" y2="420" stroke="#CFC7B6" stroke-width="1.5" />
+
+  <!-- Soft long shadow from ceramic cup -->
+  <ellipse cx="472" cy="458" rx="120" ry="20" fill="#CFC7B6" fill-opacity="0.55" />
+
+  <!-- Matte ceramic cup -->
+  <path d="M342,272 L352,438 C354,454 446,454 448,438 L458,272 Z" fill="url(#vessel)" />
+  <ellipse cx="400" cy="272" rx="58" ry="11" fill="#EFECE4" stroke="#B7AE9D" stroke-width="1.5" />
+  <ellipse cx="400" cy="274" rx="50" ry="7.5" fill="#4B5E4E" fill-opacity="0.22" />
+
+  <!-- Quiet pine sprig beside cup -->
+  <path d="M262,452 C292,430 315,412 346,396" fill="none" stroke="#4B5E4E" stroke-width="2" stroke-linecap="round" />
+  <path d="M294,430 C288,414 294,404 302,400 C306,410 304,422 294,430 Z" fill="#4B5E4E" fill-opacity="0.72" />
+  <path d="M316,414 C328,408 338,414 342,422 C331,426 322,423 316,414 Z" fill="#4B5E4E" fill-opacity="0.58" />
+
+  <!-- Subtle editorial corner registration -->
+  <text x="48" y="556" font-family="monospace" font-size="13" letter-spacing="2" fill="#757067">NO.04 / SAMPLE VISUAL · 16:40</text>
+</svg>

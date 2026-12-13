@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryCard from '../components/EntryCard.astro';
+import { JAPAN_WISHLIST } from '../data/japan-wishlist';
+import { getSortedEntries } from '../utils/entries';
+
+const allEntries = await getSortedEntries();
+const japanEntries = allEntries.filter(
+  (e) => e.data.category === 'japan' || e.data.tags.includes('去日本')
+);
+---
+
+<BaseLayout
+  title="去日本"
+  description="齐伊的长期理想专栏：雨天清晨的房间想象、山脚小镇的松弛日常，以及想去的地方。"
+>
+  <section class="cinema-hero" style="padding-bottom: 24px; border-bottom: none;">
+    <div class="container">
+      <div class="cinema-frame" style="min-height: 360px;">
+        <img
+          src="/images/japan-ideal-banner.jpg"
+          alt="雨后日本海边小镇与便利店微光"
+          class="cinema-bg"
+        />
+        <div class="cinema-scrim" aria-hidden="true"></div>
+        <div class="cinema-content" style="padding: 38px 42px;">
+          <div class="hero-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span class="mono">SPECIAL COLUMN · 长期理想</span>
+          </div>
+          <h1 class="cinema-title" style="font-size: clamp(1.65rem, 3vw, 2.3rem);">
+            去日本
+          </h1>
+          <p class="cinema-lead" style="margin-bottom: 20px;">
+            在真正踏上那片土地之前，我先把理想生活的画面存放在这里——一间尺寸刚刚好的房间、一场安静的雨、山脚小镇的松弛日常，和以后慢慢走到的地方。
+          </p>
+          <div class="hero-actions">
+            <button
+              type="button"
+              class="btn-hero-bgm"
+              data-play-bgm="20261210_132039_8a80"
+              data-default-label="▶ 专栏配乐 · 杏花落时闻海鸣"
+            >
+              <span data-bgm-btn-label>▶ 专栏配乐 · 杏花落时闻海鸣</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" style="padding-top: 32px;">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div class="section-title-group">
+          <h2 class="section-title">想去的画面与地点</h2>
+          <span class="mono">WISHLIST · {JAPAN_WISHLIST.length} 处</span>
+        </div>
+        <span class="mono">可在 src/data/japan-wishlist.ts 随时增改</span>
+      </div>
+
+      <div class="wishlist-list">
+        {
+          JAPAN_WISHLIST.map((item) => (
+            <div class="wishlist-item" data-reveal>
+              <div class="wishlist-season">{item.season}</div>
+              <div>
+                <h3 class="wishlist-place">
+                  {item.place}
+                  {item.sample && (
+                    <span class="sample-pill" style="margin-left: 8px; vertical-align: middle;">
+                      示例
+                    </span>
+                  )}
+                </h3>
+                <p class="wishlist-note">{item.note}</p>
+              </div>
+              <div>
+                <span class:list={['status-badge', { 'is-done': item.status === 'done' }]}>
+                  {item.status === 'done' ? '已抵达 ✓' : '想去'}
+                </span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block" style="padding-top: 8px;">
+    <div class="container">
+      <div class="section-header" data-reveal>
+        <div class="section-title-group">
+          <h2 class="section-title">理想生活手记与切片</h2>
+          <span class="mono">{japanEntries.length} 篇</span>
+        </div>
+        <a class="section-action" href="/archive">全部收录 →</a>
+      </div>
+
+      <div class="archive-grid">
+        {japanEntries.map((entry) => <EntryCard entry={entry} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

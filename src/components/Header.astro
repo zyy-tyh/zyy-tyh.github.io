@@ -1,0 +1,81 @@
+---
+import { NAV_ITEMS, SITE } from '../data/site';
+
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand-link" href="/">
+      <span class="brand-seal" aria-hidden="true">齐</span>
+      <span>{SITE.name}</span>
+      <span class="brand-sub">{SITE.tagline}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      {
+        NAV_ITEMS.map((item) => (
+          <a
+            href={item.href}
+            class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="mobile-menu-btn"
+      id="mobile-menu-toggle"
+      aria-expanded="false"
+      aria-controls="mobile-nav-drawer"
+    >
+      <span>目录</span>
+      <span aria-hidden="true">≡</span>
+    </button>
+  </div>
+
+  <div class="mobile-nav-drawer" id="mobile-nav-drawer">
+    <nav class="mobile-nav-list" aria-label="移动端主导航">
+      {
+        NAV_ITEMS.map((item) => (
+          <a
+            href={item.href}
+            class:list={['mobile-nav-link', { 'is-active': isActive(item.href) }]}
+          >
+            <span>{item.label}</span>
+            <span class="mono">→</span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  document.addEventListener('astro:page-load', () => {
+    const toggleBtn = document.getElementById('mobile-menu-toggle');
+    const drawer = document.getElementById('mobile-nav-drawer');
+
+    if (toggleBtn && drawer) {
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      drawer.classList.remove('is-open');
+
+      if (toggleBtn.dataset.bound !== '1') {
+        toggleBtn.dataset.bound = '1';
+        toggleBtn.addEventListener('click', () => {
+          const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+          toggleBtn.setAttribute('aria-expanded', String(!expanded));
+          drawer.classList.toggle('is-open', !expanded);
+        });
+      }
+    }
+  });
+</script>

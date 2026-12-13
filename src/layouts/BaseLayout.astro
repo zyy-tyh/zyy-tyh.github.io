@@ -1,0 +1,136 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BgmPlayer from '../components/BgmPlayer.astro';
+import { SITE } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE.description } = Astro.props;
+const pageTitle = title ? `${title} · ${SITE.name}` : SITE.title;
+const canonicalUrl = new URL(Astro.url.pathname, SITE.url).href;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE.title}
+      href="/rss.xml"
+    />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SITE.name} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+    <BgmPlayer />
+
+    <!-- 图片点击放大灯箱 -->
+    <div class="art-lightbox" id="art-lightbox" hidden role="dialog" aria-modal="true" aria-label="图片预览">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="关闭大图">✕</button>
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+
+    <script is:inline>
+      document.addEventListener('astro:page-load', () => {
+        // 1. 绑定全站任意「播放配乐」按钮
+        document.querySelectorAll('[data-play-bgm]').forEach((btn) => {
+          if (btn.dataset.bgmBound === '1') return;
+          btn.dataset.bgmBound = '1';
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const id = btn.getAttribute('data-play-bgm');
+            if (id && window.__QIYI_BGM__) {
+              window.__QIYI_BGM__.playTrack(id);
+            }
+          });
+        });
+
+        if (window.__QIYI_BGM__) {
+          window.__QIYI_BGM__.syncPageButtons();
+        }
+
+        // 2. 轻量滚动渐显
+        const revealEls = document.querySelectorAll('[data-reveal]');
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-revealed');
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08 }
+          );
+          revealEls.forEach((el) => io.observe(el));
+        } else {
+          revealEls.forEach((el) => el.classList.add('is-revealed'));
+        }
+
+        // 3. 图片灯箱放大
+        const lightbox = document.getElementById('art-lightbox');
+        const lbImg = document.getElementById('lightbox-img');
+        const lbCap = document.getElementById('lightbox-caption');
+        const lbClose = document.getElementById('lightbox-close');
+
+        document.querySelectorAll('.zoomable-art').forEach((img) => {
+          if (img.dataset.zoomBound === '1') return;
+          img.dataset.zoomBound = '1';
+          img.addEventListener('click', () => {
+            if (!lightbox || !lbImg) return;
+            lbImg.src = img.getAttribute('src') || '';
+            lbImg.alt = img.getAttribute('alt') || '';
+            if (lbCap) {
+              lbCap.textContent = img.getAttribute('data-caption') || img.getAttribute('alt') || '';
+            }
+            lightbox.removeAttribute('hidden');
+          });
+        });
+
+        if (lightbox && lightbox.dataset.bound !== '1') {
+          lightbox.dataset.bound = '1';
+          const closeLb = () => lightbox.setAttribute('hidden', '');
+          if (lbClose) lbClose.addEventListener('click', closeLb);
+          lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLb();
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !lightbox.hasAttribute('hidden')) closeLb();
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

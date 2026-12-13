@@ -1,0 +1,195 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES, KINDS } from '../../data/site';
+import moodboardTracks from '../../data/moodboard.json';
+import { formatDateDot, getEntryDisplayTitle, getSortedEntries } from '../../utils/entries';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('entries');
+  return entries.map((entry) => ({
+    params: { id: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const { data } = entry;
+
+const allSorted = await getSortedEntries();
+const currentIndex = allSorted.findIndex((e) => e.id === entry.id);
+const newerEntry = currentIndex > 0 ? allSorted[currentIndex - 1] : null;
+const olderEntry =
+  currentIndex >= 0 && currentIndex < allSorted.length - 1
+    ? allSorted[currentIndex + 1]
+    : null;
+
+const displayTitle = getEntryDisplayTitle(entry);
+const categoryLabel = CATEGORIES[data.category];
+const kindLabel = KINDS[data.kind];
+const pairedTrack = data.bgmId
+  ? moodboardTracks.find((t) => t.id === data.bgmId)
+  : moodboardTracks[0];
+---
+
+<BaseLayout title={displayTitle} description={data.excerpt}>
+  <div class="reading-progress-bar" id="reading-progress-bar" aria-hidden="true"></div>
+
+  <article class="article-wrap">
+    <div class="container">
+      <div class="reading-container">
+        <div style="margin-bottom: 24px;">
+          <a class="mono" href="/archive" style="color: var(--accent);">
+            ← 返回全部收录
+          </a>
+        </div>
+
+        <header class="article-header">
+          <div class="entry-meta">
+            <span class="meta-cat">{categoryLabel}</span>
+            <span>/</span>
+            <span>{kindLabel}</span>
+            <span>/</span>
+            <span>{data.issue}</span>
+            <span>·</span>
+            <time datetime={data.date.toISOString()}>
+              {formatDateDot(data.date)}
+            </time>
+            {data.sample && <span class="sample-pill">示例内容</span>}
+          </div>
+
+          <h1 class="article-title">
+            {data.title ? data.title : `${categoryLabel} · ${data.issue}`}
+          </h1>
+          <p class="article-lead">{data.excerpt}</p>
+        </header>
+
+        {
+          pairedTrack && (
+            <div class="article-soundtrack-bar">
+              <div class="article-soundtrack-info">
+                {pairedTrack.coverUrl && (
+                  <img
+                    src={pairedTrack.coverUrl}
+                    alt={pairedTrack.title}
+                    class="article-soundtrack-thumb"
+                  />
+                )}
+                <div>
+                  <div class="mono" style="color: var(--accent);">
+                    本篇伴读配乐 · 声音情绪库
+                  </div>
+                  <div style="font-family: var(--font-serif); font-weight: 600;">
+                    {pairedTrack.title}
+                    {pairedTrack.bpm && (
+                      <span class="mono" style="margin-left: 8px; font-weight: 400;">
+                        {pairedTrack.bpm} BPM {pairedTrack.key ? `· ${pairedTrack.key}` : ''}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn-editorial"
+                style="padding: 8px 16px; font-size: 0.84rem;"
+                data-play-bgm={pairedTrack.id}
+                data-default-label="▶ 播放伴读配乐"
+              >
+                <span data-bgm-btn-label>▶ 播放伴读配乐</span>
+              </button>
+            </div>
+          )
+        }
+
+        {
+          data.cover && (
+            <figure class="article-cover">
+              <img
+                src={data.cover}
+                alt={displayTitle}
+                class="zoomable-art"
+                data-caption={data.coverCaption || displayTitle}
+              />
+              {data.coverCaption && (
+                <figcaption>{data.coverCaption}（点击图片可放大查看）</figcaption>
+              )}
+            </figure>
+          )
+        }
+
+        <div class="prose" id="article-prose">
+          <Content />
+        </div>
+
+        <nav class="article-nav" aria-label="上一篇与下一篇">
+          {
+            newerEntry ? (
+              <a class="article-nav-item" href={`/p/${newerEntry.id}`}>
+                <span class="mono">← 较新一篇</span>
+                <span class="article-nav-title">
+                  {getEntryDisplayTitle(newerEntry)}
+                </span>
+              </a>
+            ) : (
+              <div class="article-nav-item" style="opacity: 0.45;">
+                <span class="mono">已是最新一篇</span>
+              </div>
+            )
+          }
+
+          {
+            olderEntry ? (
+              <a
+                class="article-nav-item article-nav-item--next"
+                href={`/p/${olderEntry.id}`}
+              >
+                <span class="mono">更早一篇 →</span>
+                <span class="article-nav-title">
+                  {getEntryDisplayTitle(olderEntry)}
+                </span>
+              </a>
+            ) : (
+              <div
+                class="article-nav-item article-nav-item--next"
+                style="opacity: 0.45;"
+              >
+                <span class="mono">已是最初一篇</span>
+              </div>
+            )
+          }
+        </nav>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  document.addEventListener('astro:page-load', () => {
+    const bar = document.getElementById('reading-progress-bar');
+    if (!bar) return;
+
+    const updateProgress = () => {
+      const doc = document.documentElement;
+      const scrollTop = doc.scrollTop || document.body.scrollTop;
+      const maxScroll = doc.scrollHeight - doc.clientHeight;
+      const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
+      bar.style.width = `${pct}%`;
+    };
+
+    if (!window.__QIYI_PROGRESS_BOUND__) {
+      window.__QIYI_PROGRESS_BOUND__ = true;
+      window.addEventListener('scroll', () => {
+        const currentBar = document.getElementById('reading-progress-bar');
+        if (!currentBar) return;
+        const doc = document.documentElement;
+        const scrollTop = doc.scrollTop || document.body.scrollTop;
+        const maxScroll = doc.scrollHeight - doc.clientHeight;
+        const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (scrollTop / maxScroll) * 100)) : 0;
+        currentBar.style.width = `${pct}%`;
+      }, { passive: true });
+    }
+    updateProgress();
+  });
+</script>

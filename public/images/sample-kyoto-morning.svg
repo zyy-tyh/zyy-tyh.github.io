@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="京都清晨薄雾与松林意向">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EFECE4" />
+      <stop offset="65%" stop-color="#F6F3EC" />
+      <stop offset="100%" stop-color="#E5E1D6" />
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#sky)" />
+
+  <!-- Quiet morning sun -->
+  <circle cx="595" cy="140" r="46" fill="#FAF8F2" stroke="#DCD6C8" stroke-width="1.5" />
+
+  <!-- Distant layered hills -->
+  <path d="M0,330 Q180,235 370,295 T800,260 L800,500 L0,500 Z" fill="#4B5E4E" fill-opacity="0.14" />
+  <path d="M0,375 Q240,290 480,350 T800,320 L800,500 L0,500 Z" fill="#4B5E4E" fill-opacity="0.26" />
+  <path d="M0,420 Q290,365 560,405 T800,385 L800,500 L0,500 Z" fill="#4B5E4E" fill-opacity="0.48" />
+
+  <!-- Minimalist wooden eaves / bridge rail silhouette -->
+  <line x1="60" y1="448" x2="740" y2="448" stroke="#22201D" stroke-opacity="0.45" stroke-width="2" />
+  <line x1="160" y1="448" x2="160" y2="480" stroke="#22201D" stroke-opacity="0.35" stroke-width="2" />
+  <line x1="380" y1="448" x2="380" y2="480" stroke="#22201D" stroke-opacity="0.35" stroke-width="2" />
+  <line x1="600" y1="448" x2="600" y2="480" stroke="#22201D" stroke-opacity="0.35" stroke-width="2" />
+
+  <text x="52" y="64" font-family="monospace" font-size="13" letter-spacing="2" fill="#757067">KYOTO DAWN · SAMPLE ILLUSTRATION</text>
+</svg>

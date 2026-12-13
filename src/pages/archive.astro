@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryCard from '../components/EntryCard.astro';
+import { CATEGORIES, type CategoryKey } from '../data/site';
+import { getSortedEntries } from '../utils/entries';
+
+const entries = await getSortedEntries();
+const categoryKeys = Object.keys(CATEGORIES) as CategoryKey[];
+---
+
+<BaseLayout
+  title="全部收录"
+  description="齐伊个人小刊的全部内容索引：审美与器物、道理与假设、碎碎念、去日本与生活爱好。"
+>
+  <section class="page-header">
+    <div class="container">
+      <span class="mono">ARCHIVE · 刊物总目录</span>
+      <h1 class="page-title">全部收录</h1>
+      <p class="page-desc">
+        不限载体和长短，每一周记下来的日常切片都按时间收在这里。可以按主题筛着看，也可以从头翻一翻。
+      </p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="filter-bar">
+      <div class="filter-pills" role="tablist" aria-label="按主题筛选">
+        <button
+          type="button"
+          class="filter-pill is-active"
+          data-filter="all"
+          aria-pressed="true"
+        >
+          全部 ({entries.length})
+        </button>
+        {
+          categoryKeys.map((key) => {
+            const count = entries.filter((e) => e.data.category === key).length;
+            return (
+              <button
+                type="button"
+                class="filter-pill"
+                data-filter={key}
+                aria-pressed="false"
+              >
+                {CATEGORIES[key]} ({count})
+              </button>
+            );
+          })
+        }
+      </div>
+      <span class="mono" id="archive-visible-count">
+        当前显示 {entries.length} 条
+      </span>
+    </div>
+
+    <div class="archive-grid" id="archive-grid">
+      {entries.map((entry) => <EntryCard entry={entry} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  document.addEventListener('astro:page-load', () => {
+    const buttons = document.querySelectorAll('.filter-pill');
+    const cards = document.querySelectorAll('#archive-grid .entry-card');
+    const countLabel = document.getElementById('archive-visible-count');
+    if (!buttons.length || !cards.length) return;
+
+    buttons.forEach((btn) => {
+      if (btn.dataset.filterBound === '1') return;
+      btn.dataset.filterBound = '1';
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter') || 'all';
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+
+        let visible = 0;
+        cards.forEach((card) => {
+          const match = filter === 'all' || card.getAttribute('data-category') === filter;
+          card.style.display = match ? '' : 'none';
+          if (match) visible += 1;
+        });
+
+        if (countLabel) {
+          countLabel.textContent = `当前显示 ${visible} 条`;
+        }
+      });
+    });
+  });
+</script>
